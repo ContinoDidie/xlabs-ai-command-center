@@ -1,0 +1,13 @@
+{
+  "name": "xlabs-ai-command-center",
+  "version": "1.0.0",
+  "description": "AI-powered command center for Xinergy Labs",
+  "main": "bot/index.js",
+  "scripts": {
+    "start": "node bot/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}
