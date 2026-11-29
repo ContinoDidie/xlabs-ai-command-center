@@ -1,0 +1,33 @@
+name: XLABS AI Command Center
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-bot:
+    name: Validate Telegram Bot
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository code
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check bot syntax
+        run: node --check bot/index.js
+
+      - name: Check project configuration
+        run: node -e "const p=require('./package.json'); if(p.name!=='xlabs-ai-command-center') process.exit(1); console.log('Project configuration OK')"
+
+      - name: Validation completed
+        run: echo "XLABS AI Command Center - Validation successful"
