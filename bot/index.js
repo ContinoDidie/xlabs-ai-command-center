@@ -1,43 +1,34 @@
 const http = require("http");
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
+const PORT = process.env.PORT || 3000;
 
 if (!BOT_TOKEN) {
-  console.error("ERROR: Falta configurar BOT_TOKEN en Render.");
+  console.error("ERROR: BOT_TOKEN no está configurado.");
   process.exit(1);
 }
 
 const API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
-const PORT = process.env.PORT || 3000;
-
 let offset = 0;
 let running = true;
 
-// Servidor HTTP para Render
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({
-      status: "online",
-      project: "XLABS AI Command Center"
-    }));
-  }
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-  res.writeHead(200, { "Content-Type": "text/plain" });
-  res.end("XLABS AI Command Center is running.");
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({
+    status: "online",
+    project: "XLABS AI Command Center"
+  }));
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Servidor HTTP activo en el puerto ${PORT}`);
+  console.log(`XLABS AI Command Center activo en puerto ${PORT}`);
 });
 
-// Enviar mensajes a Telegram
 async function sendMessage(chatId, text, keyboard = null) {
-  const body = {
-    chat_id: chatId,
-    text
-  };
+  const body = { chat_id: chatId, text };
 
   if (keyboard) {
     body.reply_markup = {
@@ -53,11 +44,10 @@ async function sendMessage(chatId, text, keyboard = null) {
   });
 
   if (!response.ok) {
-    console.error("Error enviando mensaje:", await response.text());
+    console.error("Error Telegram:", await response.text());
   }
 }
 
-// Procesar mensajes
 async function handleMessage(message) {
   if (!message || !message.chat || !message.text) return;
 
@@ -73,19 +63,73 @@ async function handleMessage(message) {
   if (text === "/start") {
     await sendMessage(
       chatId,
-      "⚡ XLABS AI COMMAND CENTER\n\nBienvenido al centro de operaciones de Xinergy Labs.\n\nSelecciona tu división:\n\n💻 CODE\n🎨 DESIGN\n📢 MARKETING",
+      "⚡ XLABS AI COMMAND CENTER\n\nBienvenido al centro de operaciones de Xinergy Labs.\n\nSelecciona una división:",
       menu
     );
-    return;
-  }
-
-  if (text === "/help") {
+  } else if (text === "/help") {
+    await sendMessage(chatId, "Comandos disponibles:\n/start\n/help\n/status");
+  } else if (text === "/status" || text === "📊 STATUS") {
     await sendMessage(
       chatId,
-      "Comandos disponibles:\n/start - Abrir menú\n/help - Ayuda\n/status - Estado del sistema"
+      "🟢 XLABS AI COMMAND CENTER\n\nBot: Online\nServidor: Online\nCODE | DESIGN | MARKETING",
+      menu
     );
-    return;
+  } else if (text === "💻 CODE" || text === "CODE") {
+    await sendMessage(
+      chatId,
+      "💻 DIVISIÓN CODE\n\nDesarrollo y programación.\nAgente de IA pendiente de conexión."
+    );
+  } else if (text === "🎨 DESIGN" || text === "DESIGN") {
+    await sendMessage(
+      chatId,
+      "🎨 DIVISIÓN DESIGN\n\nDiseño gráfico e identidad visual.\nAgente de IA pendiente de conexión."
+    );
+  } else if (text === "📢 MARKETING" || text === "MARKETING") {
+    await sendMessage(
+      chatId,
+      "📢 DIVISIÓN MARKETING\n\nEstrategia, contenido y crecimiento.\nAgente de IA pendiente de conexión."
+    );
+  } else {
+    await sendMessage(chatId, "Selecciona una división del menú.", menu);
   }
+}
 
-  if (text === "/status" || text === "📊 STATUS") {
-    await sendMessage
+async function pollTelegram() {
+  while (running) {
+    try {
+      const url = `${API}/getUpdates?offset=${offset}&timeout=25`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!data.ok) {
+        console.error("Telegram:", data.description);
+        await sleep(5000);
+        continue;
+      }
+
+      for (const update of data.result) {
+        offset = update.update_id + 1;
+
+        if (update.message) {
+          await handleMessage(update.message);
+        }
+      }
+    } catch (error) {
+      console.error("Error de conexión:", error.message);
+      await sleep(5000);
+    }
+  }
+}
+
+pollTelegram();
+
+process.on("SIGTERM", () => {
+  console.log("Cerrando servidor...");
+  running = false;
+  server.close();
+});
+
+process.on("SIGINT", () => {
+  running = false;
+  server.close();
+});
