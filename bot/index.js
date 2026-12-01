@@ -3,8 +3,8 @@
 const http = require('http');
 
 // ============================================
-// XLABS AI COMMAND CENTER v3.0.0
-// Gemini Interactions API
+// XLABS AI COMMAND CENTER v3.1.0
+// Gemini Interactions API + Automatic Fallback
 // ============================================
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
@@ -12,10 +12,16 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 
+const FALLBACK_MODELS = [
+    GEMINI_MODEL,
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite'
+].filter((model, index, array) => array.indexOf(model) === index);
+
 const PORT = Number(process.env.PORT || 10000);
 
 const PROJECT = 'XLABS AI Command Center';
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 
 const TELEGRAM_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -25,6 +31,7 @@ const activeChats = new Set();
 
 let telegramOffset = 0;
 let botIdentity = null;
+let lastSuccessfulModel = null;
 
 // ============================================
 // HTTP SERVER - RENDER
@@ -41,7 +48,9 @@ const server = http.createServer((req, res) => {
             status: 'online',
             project: PROJECT,
             version: VERSION,
-            model: GEMINI_MODEL,
+            primary_model: GEMINI_MODEL,
+            fallback_models: FALLBACK_MODELS,
+            last_successful_model: lastSuccessfulModel,
             api: 'Interactions API',
             code: 'READY',
             design: 'PENDING',
@@ -52,6 +61,7 @@ const server = http.createServer((req, res) => {
     }
 
     res.writeHead(404);
+
     res.end(JSON.stringify({
         status: 'error',
         message: 'Not found'
@@ -62,6 +72,30 @@ server.listen(PORT, () => {
     console.log(`${PROJECT} v${VERSION}`);
     console.log(`HTTP server listening on ${PORT}`);
 });
+
+// ============================================
+// UTILITIES
+// ============================================
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function isTemporaryError(status, message) {
+    const text = String(message || '').toLowerCase();
+
+    return (
+        status === 429 ||
+        status === 503 ||
+        status === 502 ||
+        status === 504 ||
+        text.includes('high demand') ||
+        text.includes('overloaded') ||
+        text.includes('temporarily unavailable') ||
+        text.includes('try again later') ||
+        text.includes('resource exhausted')
+    );
+}
 
 // ============================================
 // TELEGRAM
@@ -134,7 +168,7 @@ const CODE_MENU = [
 ];
 
 // ============================================
-// GEMINI INTERACTIONS API
+// GEMINI SYSTEM INSTRUCTION
 // ============================================
 
 const SYSTEM_INSTRUCTION = `
@@ -167,9 +201,15 @@ Your responsibilities:
 Be practical, precise and direct.
 `;
 
-// Extract text from the Interactions API response.
+// ============================================
+// EXTRACT GEMINI RESPONSE
+// ============================================
+
 function extractOutputText(result) {
-    if (typeof result.output_text === 'string' && result.output_text.trim()) {
+    if (
+        typeof result.output_text === 'string' &&
+        result.output_text.trim()
+    ) {
         return result.output_text.trim();
     }
 
@@ -183,7 +223,9 @@ function extractOutputText(result) {
                 pieces.push(content);
             } else if (Array.isArray(content)) {
                 for (const item of content) {
-                    if (item.text) pieces.push(item.text);
+                    if (item.text) {
+                        pieces.push(item.text);
+                    }
                 }
             }
         }
@@ -192,27 +234,11 @@ function extractOutputText(result) {
     return pieces.join('\n').trim();
 }
 
-async function askGemini(chatId, prompt) {
-    if (!GEMINI_API_KEY) {
-        throw new Error('GEMINI_API_KEY is missing in Render.');
-    }
+// ============================================
+// GEMINI SINGLE MODEL REQUEST
+// ============================================
 
-    const history = conversations.get(chatId) || [];
-
-    history.push({
-        role: 'user',
-        text: prompt
-    });
-
-    const limitedHistory = history.slice(-12);
-
-    const input = limitedHistory
-        .map(item => {
-            const role = item.role === 'user' ? 'USER' : 'CODE';
-            return `${role}:\n${item.text}`;
-        })
-        .join('\n\n');
-
+async function requestGemini(model, input) {
     const response = await fetch(
         `${GEMINI_API}?key=${encodeURIComponent(GEMINI_API_KEY)}`,
         {
@@ -221,7 +247,7 @@ async function askGemini(chatId, prompt) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                model: GEMINI_MODEL,
+                model,
                 input,
                 system_instruction: SYSTEM_INSTRUCTION,
                 store: false,
@@ -234,14 +260,32 @@ async function askGemini(chatId, prompt) {
         }
     );
 
-    const result = await response.json();
+    const rawResponse = await response.text();
+
+    let result;
+
+    try {
+        result = JSON.parse(rawResponse);
+    } catch {
+        throw new Error(
+            `Invalid Gemini response (${response.status}): ` +
+            rawResponse.slice(0, 500)
+        );
+    }
 
     if (!response.ok) {
-        const message =
+        const error = new Error(
             result.error?.message ||
-            `Gemini API error ${response.status}`;
+            `Gemini API error ${response.status}`
+        );
 
-        throw new Error(message);
+        error.status = response.status;
+        error.temporary = isTemporaryError(
+            response.status,
+            error.message
+        );
+
+        throw error;
     }
 
     const answer = extractOutputText(result);
@@ -249,18 +293,97 @@ async function askGemini(chatId, prompt) {
     if (!answer) {
         throw new Error(
             'Gemini returned no text. Response: ' +
-            JSON.stringify(result).slice(0, 1200)
+            JSON.stringify(result).slice(0, 1000)
         );
     }
 
-    history.push({
-        role: 'model',
-        text: answer
-    });
-
-    conversations.set(chatId, history.slice(-12));
-
     return answer;
+}
+
+// ============================================
+// GEMINI AUTOMATIC FALLBACK
+// ============================================
+
+async function askGemini(chatId, prompt) {
+    if (!GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY is missing in Render.');
+    }
+
+    const history = conversations.get(chatId) || [];
+
+    const pendingHistory = [
+        ...history,
+        {
+            role: 'user',
+            text: prompt
+        }
+    ].slice(-12);
+
+    const input = pendingHistory
+        .map(item => {
+            const role = item.role === 'user' ? 'USER' : 'CODE';
+
+            return `${role}:\n${item.text}`;
+        })
+        .join('\n\n');
+
+    let lastError = null;
+
+    for (const model of FALLBACK_MODELS) {
+        console.log(`Trying Gemini model: ${model}`);
+
+        // Two attempts per model for temporary errors.
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                const answer = await requestGemini(model, input);
+
+                lastSuccessfulModel = model;
+
+                console.log(`Gemini success: ${model}`);
+
+                conversations.set(chatId, [
+                    ...pendingHistory,
+                    {
+                        role: 'model',
+                        text: answer
+                    }
+                ].slice(-12));
+
+                return {
+                    answer,
+                    model
+                };
+
+            } catch (error) {
+                lastError = error;
+
+                console.error(
+                    `Gemini failure | Model: ${model} | ` +
+                    `Attempt: ${attempt} | ${error.message}`
+                );
+
+                if (!error.temporary) {
+                    throw error;
+                }
+
+                if (attempt < 2) {
+                    await sleep(1500);
+                }
+            }
+        }
+
+        console.log(
+            `Model unavailable. Moving to next fallback.`
+        );
+    }
+
+    throw new Error(
+        'Todos los modelos Gemini están temporalmente saturados. ' +
+        'He intentado los modelos de respaldo automáticamente. ' +
+        'Espera un momento y vuelve a intentarlo.\n\n' +
+        'Último error: ' +
+        (lastError?.message || 'Unknown error')
+    );
 }
 
 // ============================================
@@ -278,11 +401,19 @@ async function handleAIRequest(chatId, prompt) {
     activeChats.add(chatId);
 
     try {
-        await sendMessage(chatId, '🧠 XLABS CODE está trabajando...');
+        await sendMessage(
+            chatId,
+            '🧠 XLABS CODE está trabajando...'
+        );
 
-        const answer = await askGemini(chatId, prompt);
+        const result = await askGemini(chatId, prompt);
 
-        const chunks = answer.match(/[\s\S]{1,3900}/g) || [answer];
+        const finalMessage =
+            `⚡ Modelo utilizado: ${result.model}\n\n` +
+            result.answer;
+
+        const chunks =
+            finalMessage.match(/[\s\S]{1,3900}/g) || [finalMessage];
 
         for (const chunk of chunks) {
             await sendMessage(chatId, chunk, CODE_MENU);
@@ -392,7 +523,8 @@ async function activateCode(chatId) {
     return sendMessage(
         chatId,
         '💻 XLABS CODE DIVISION\n\n' +
-        '🟢 Gemini 4 Hydrogen\n' +
+        '🟢 Gemini automatic model selection\n' +
+        '🟢 Three model fallback levels\n' +
         '🟢 Interactions API\n' +
         '🟢 Programming assistant ready\n\n' +
         'Puedes enviarme instrucciones directamente.\n\n' +
@@ -441,7 +573,9 @@ async function handleMessage(message) {
             chatId,
             '📊 SYSTEM STATUS\n\n' +
             `Version: ${VERSION}\n` +
-            `Model: ${GEMINI_MODEL}\n` +
+            `Primary model: ${GEMINI_MODEL}\n` +
+            `Fallbacks: ${FALLBACK_MODELS.slice(1).join(', ')}\n` +
+            `Last successful model: ${lastSuccessfulModel || 'Not used yet'}\n` +
             'API: Interactions API\n' +
             'Server: ONLINE\n' +
             'CODE: READY\n' +
@@ -489,7 +623,6 @@ async function handleMessage(message) {
         );
     }
 
-    // All ordinary text goes to Gemini CODE.
     return handleAIRequest(chatId, text);
 }
 
@@ -521,7 +654,7 @@ async function pollTelegram() {
         } catch (error) {
             console.error('Telegram polling error:', error.message);
 
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            await sleep(5000);
         }
     }
 }
@@ -540,7 +673,6 @@ async function startBot() {
     }
 
     try {
-        // This service uses long polling.
         await telegram('deleteWebhook', {
             drop_pending_updates: false
         });
@@ -550,8 +682,10 @@ async function startBot() {
         console.log('================================');
         console.log(`${PROJECT} v${VERSION}`);
         console.log(`Telegram: @${botIdentity.username}`);
-        console.log(`Gemini model: ${GEMINI_MODEL}`);
+        console.log(`Primary model: ${GEMINI_MODEL}`);
+        console.log(`Fallback models: ${FALLBACK_MODELS.join(', ')}`);
         console.log('API: Interactions API');
+        console.log('Automatic fallback: ENABLED');
         console.log('CODE: READY');
         console.log('================================');
 
