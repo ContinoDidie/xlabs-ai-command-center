@@ -1,39 +1,627 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050212">
-<title>XLABS AI | Command Center</title>
-<style>
-:root{--bg:#050212;--panel:#0b1020;--navy:#071a35;--cyan:#00e5ff;--teal:#00ffd1;--green:#39ff14;--text:#f4f8ff;--muted:#9aabc0;--line:#18334b}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#102b48,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
-header{position:sticky;top:0;z-index:5;background:#050212ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1px}.mark{width:42px;height:42px;border:1px solid var(--cyan);border-radius:12px;display:grid;place-items:center;color:var(--green);font-size:24px;box-shadow:0 0 18px #00e5ff30}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:3px}.links{display:flex;gap:23px;color:#b7c5d8;font-size:13px}.links a:hover{color:var(--cyan)}.btn{display:inline-block;border:1px solid #24506a;border-radius:10px;padding:11px 16px;background:#0b1728;color:var(--text);font-weight:700;font-size:12px}.primary{background:linear-gradient(100deg,var(--green),var(--teal));color:#04110e;border:0}
-.hero{padding:78px 0 60px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}.eyebrow{color:var(--teal);font-size:10px;letter-spacing:2.5px;font-weight:800}h1{font-size:clamp(43px,6vw,76px);line-height:.98;letter-spacing:-3px;margin:18px 0}h1 span{background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{color:#aebed1;line-height:1.75;font-size:16px;max-width:600px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.note{color:#73879f;font-size:10px;margin-top:17px}
+<meta name="description" content="XLABS AI Command Center 4.0. Centro de operaciones inteligente para coordinar proyectos, agentes especializados y herramientas del ecosistema Xinergy.">
+<title>XLABS AI | Command Center 4.0</title>
 
-.badge-wrap{display:flex;align-items:center;justify-content:center;min-width:0}
-.command-badge{display:block;width:min(100%,520px);height:auto;object-fit:contain;filter:drop-shadow(0 0 24px #00e5ff30);border-radius:18px}
-.core{position:relative;min-height:330px;border:1px solid #16465c;border-radius:26px;background:linear-gradient(145deg,#0c1c32,#080b18 65%);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 50px #00d9ff12}.core:before,.core:after{content:"";position:absolute;border:1px solid #00e5ff35;border-radius:50%;width:270px;height:270px}.core:after{width:215px;height:215px;border-color:#39ff1440}.symbol{z-index:1;width:140px;height:140px;border:2px solid var(--cyan);clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:76px;font-weight:1000;color:var(--green);text-shadow:0 0 25px var(--green)}.orbit{position:absolute;inset:24px;border:1px dashed #00e5ff55;border-radius:50%;animation:spin 32s linear infinite}.orbit span{position:absolute;background:var(--navy);border:1px solid var(--cyan);padding:7px 10px;border-radius:8px;font-size:9px;color:var(--teal)}.orbit span:nth-child(1){top:12%;left:4%}.orbit span:nth-child(2){right:0;top:48%}.orbit span:nth-child(3){bottom:8%;left:20%}@keyframes spin{to{transform:rotate(360deg)}}
-section.content{padding:55px 0}.head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:23px}h2{font-size:clamp(26px,4vw,37px);margin:10px 0}.intro{color:var(--muted);max-width:550px;font-size:13px;line-height:1.65}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:22px;border-radius:17px;background:linear-gradient(150deg,#0c1728,#080b16);border:1px solid var(--line);position:relative;overflow:hidden}.card:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:var(--accent)}.icon{font-size:27px;color:var(--accent)}.card h3{margin:13px 0 7px;font-size:18px}.card p,.agent p,.step p{color:var(--muted);font-size:12px;line-height:1.6}.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.tag{font-size:10px;padding:7px 9px;border:1px solid #263b50;border-radius:7px;color:#c7d5e4;background:#0a1422}
-.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.agent,.step{padding:16px;border:1px solid #1b344a;background:#091321;border-radius:13px}.agent b{display:block;font-size:13px;margin:9px 0 5px}.planned{color:#91a0b3;font-size:9px;letter-spacing:1px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step strong{font-size:10px;color:var(--cyan);letter-spacing:1px}.step h3{font-size:14px;margin:10px 0 5px}.callout{padding:27px;border:1px solid #1c5960;border-radius:19px;background:linear-gradient(110deg,#0b1c2c,#0b201e);display:flex;align-items:center;justify-content:space-between;gap:20px}.callout p{color:var(--muted);font-size:13px;line-height:1.6;max-width:720px}footer{border-top:1px solid #172a3d;padding:27px 0;color:#71859c;font-size:10px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:800px){.links{display:none}.hero{grid-template-columns:1fr;padding-top:48px}.core{min-height:270px}.command-badge{width:min(100%,430px)}.grid3{grid-template-columns:1fr}.agents,.steps{grid-template-columns:repeat(2,1fr)}.head{display:block}}
-@media(max-width:460px){.wrap{width:calc(100% - 26px)}nav{height:64px}.hero{padding:42px 0}.command-badge{width:100%}.agents,.steps{grid-template-columns:1fr 1fr}.callout{display:block}.callout .btn{margin-top:10px;width:100%;text-align:center}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
-</style></head>
+<style>
+:root{
+--bg:#050212;
+--panel:#0b1020;
+--navy:#071a35;
+--cyan:#00e5ff;
+--teal:#00ffd1;
+--green:#39ff14;
+--red:#ff0b55;
+--purple:#a855f7;
+--text:#f4f8ff;
+--muted:#9aabc0;
+--line:#18334b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+background:radial-gradient(ellipse at 50% -15%,#102b48,transparent 42%),var(--bg);
+color:var(--text);
+font-family:Inter,Segoe UI,Arial,sans-serif
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
+
+header{
+position:sticky;top:0;z-index:10;
+background:#050212ed;
+border-bottom:1px solid var(--line);
+backdrop-filter:blur(12px)
+}
+nav{
+min-height:72px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:18px
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1px}
+.mark{
+width:42px;height:42px;border:1px solid var(--cyan);
+border-radius:12px;display:grid;place-items:center;
+color:var(--green);font-size:24px;
+box-shadow:0 0 18px #00e5ff30
+}
+.brand small{
+display:block;color:var(--muted);
+font-size:9px;letter-spacing:3px;margin-top:3px
+}
+.links{display:flex;gap:20px;color:#b7c5d8;font-size:12px}
+.links a:hover{color:var(--cyan)}
+.btn{
+display:inline-block;border:1px solid #24506a;
+border-radius:10px;padding:11px 16px;
+background:#0b1728;color:var(--text);
+font-weight:700;font-size:12px
+}
+.primary{
+background:linear-gradient(100deg,var(--green),var(--teal));
+color:#04110e;border:0
+}
+.hero{
+padding:78px 0 60px;
+display:grid;grid-template-columns:1.1fr .9fr;
+gap:40px;align-items:center
+}
+.eyebrow{
+color:var(--teal);font-size:10px;
+letter-spacing:2.5px;font-weight:800
+}
+h1{
+font-size:clamp(43px,6vw,76px);
+line-height:.98;letter-spacing:-3px;margin:18px 0
+}
+h1 span{
+background:linear-gradient(90deg,var(--cyan),var(--green));
+-webkit-background-clip:text;background-clip:text;color:transparent
+}
+.lead{
+color:#aebed1;line-height:1.75;
+font-size:16px;max-width:600px
+}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.note{color:#73879f;font-size:10px;margin-top:17px}
+
+.core{
+position:relative;min-height:330px;
+border:1px solid #16465c;border-radius:26px;
+background:linear-gradient(145deg,#0c1c32,#080b18 65%);
+display:grid;place-items:center;overflow:hidden;
+box-shadow:0 0 50px #00d9ff12
+}
+.core:before,.core:after{
+content:"";position:absolute;border:1px solid #00e5ff35;
+border-radius:50%;width:270px;height:270px
+}
+.core:after{width:215px;height:215px;border-color:#39ff1440}
+.symbol{
+z-index:1;width:140px;height:140px;
+border:2px solid var(--cyan);
+clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);
+display:grid;place-items:center;font-size:76px;
+font-weight:1000;color:var(--green);
+text-shadow:0 0 25px var(--green)
+}
+.orbit{
+position:absolute;inset:24px;border:1px dashed #00e5ff55;
+border-radius:50%;animation:spin 32s linear infinite
+}
+.orbit span{
+position:absolute;background:var(--navy);
+border:1px solid var(--cyan);padding:7px 10px;
+border-radius:8px;font-size:9px;color:var(--teal)
+}
+.orbit span:nth-child(1){top:12%;left:4%}
+.orbit span:nth-child(2){right:0;top:48%}
+.orbit span:nth-child(3){bottom:8%;left:20%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+section.content{padding:55px 0}
+.head{
+display:flex;justify-content:space-between;
+align-items:end;gap:20px;margin-bottom:23px
+}
+h2{font-size:clamp(26px,4vw,37px);margin:10px 0}
+.intro{
+color:var(--muted);max-width:550px;
+font-size:13px;line-height:1.65
+}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{
+padding:22px;border-radius:17px;
+background:linear-gradient(150deg,#0c1728,#080b16);
+border:1px solid var(--line);position:relative;overflow:hidden
+}
+.card:before{
+content:"";position:absolute;left:0;top:0;
+width:100%;height:2px;background:var(--accent)
+}
+.icon{font-size:27px;color:var(--accent)}
+.card h3{margin:13px 0 7px;font-size:18px}
+.card p,.agent p,.step p{
+color:var(--muted);font-size:12px;line-height:1.6
+}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.tag{
+font-size:10px;padding:7px 9px;
+border:1px solid #263b50;border-radius:7px;
+color:#c7d5e4;background:#0a1422
+}
+.status{
+display:inline-block;font-size:9px;
+letter-spacing:1px;padding:5px 8px;
+border-radius:6px;margin-top:12px;
+border:1px solid #34516a;color:#a9bdd0
+}
+.status.active{border-color:#176c4d;color:#39ffb0}
+.status.planned{border-color:#66512b;color:#ffd18a}
+
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.agent,.step{
+padding:16px;border:1px solid #1b344a;
+background:#091321;border-radius:13px
+}
+.agent b{display:block;font-size:13px;margin:9px 0 5px}
+.planned{color:#91a0b3;font-size:9px;letter-spacing:1px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step strong{font-size:10px;color:var(--cyan);letter-spacing:1px}
+.step h3{font-size:14px;margin:10px 0 5px}
+
+.projects{
+display:grid;grid-template-columns:repeat(2,1fr);gap:15px
+}
+.project{
+padding:22px;border-radius:17px;
+background:linear-gradient(145deg,#0d182a,#080b16);
+border:1px solid var(--line)
+}
+.project h3{margin:0 0 9px;font-size:18px}
+.project p{color:var(--muted);font-size:12px;line-height:1.7;margin:0}
+.project .sub{
+display:block;color:#7891aa;
+font-size:10px;margin-top:12px;line-height:1.6
+}
+.project.xinergy{border-top:2px solid var(--green)}
+.project.crypto{border-top:2px solid var(--cyan)}
+.project.chaos{border-top:2px solid var(--red)}
+.project.inter{border-top:2px solid var(--teal)}
+
+.callout{
+padding:27px;border:1px solid #1c5960;
+border-radius:19px;
+background:linear-gradient(110deg,#0b1c2c,#0b201e);
+display:flex;align-items:center;
+justify-content:space-between;gap:20px
+}
+.callout p{
+color:var(--muted);font-size:13px;
+line-height:1.6;max-width:720px
+}
+footer{
+border-top:1px solid #172a3d;
+padding:27px 0;color:#71859c;font-size:10px
+}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+
+@media(max-width:800px){
+.links{display:none}
+.hero{grid-template-columns:1fr;padding-top:48px}
+.core{min-height:270px}
+.grid3{grid-template-columns:1fr}
+.agents,.steps{grid-template-columns:repeat(2,1fr)}
+.head{display:block}
+}
+@media(max-width:520px){
+.wrap{width:calc(100% - 26px)}
+nav{min-height:64px}
+.hero{padding:42px 0}
+.projects{grid-template-columns:1fr}
+.agents,.steps{grid-template-columns:1fr 1fr}
+.callout{display:block}
+.callout .btn{margin-top:10px;width:100%;text-align:center}
+}
+@media(max-width:360px){
+.agents,.steps{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+
 <body>
-<header><nav class="wrap"><a class="brand" href="#top"><span class="mark">X</span><span>XLABS AI<small>COMMAND CENTER</small></span></a><div class="links"><a href="#divisions" data-es="Divisiones" data-en="Divisions">Divisiones</a><a href="#agents" data-es="Agentes" data-en="Agents">Agentes</a><a href="#workflow" data-es="Flujo de trabajo" data-en="Workflow">Flujo de trabajo</a></div><button class="btn" id="lang">ES / EN</button></nav></header>
-<main id="top"><section class="wrap hero"><div><div class="eyebrow" data-es="CENTRO DE OPERACIONES DEL ECOSISTEMA" data-en="ECOSYSTEM OPERATIONS HUB">CENTRO DE OPERACIONES DEL ECOSISTEMA</div><h1>BUILD.<br><span>AUTOMATE.</span><br>GROW.</h1><p class="lead" data-es="Un centro de operaciones inteligente para coordinar agentes especializados en código, diseño y marketing. Un solo lugar para organizar el trabajo de los proyectos XLABS." data-en="An intelligent operations hub to coordinate specialized agents across code, design and marketing. One place to organize work across XLABS projects.">Un centro de operaciones inteligente para coordinar agentes especializados en código, diseño y marketing. Un solo lugar para organizar el trabajo de los proyectos XLABS.</p><div class="actions"><a class="btn primary" href="#divisions" data-es="Explorar divisiones →" data-en="Explore divisions →">Explorar divisiones →</a><a class="btn" href="#workflow" data-es="Ver cómo funciona" data-en="See how it works">Ver cómo funciona</a></div><div class="note">CONCEPTO INICIAL · AUTOMATIZACIÓN CON APROBACIÓN HUMANA</div></div><div class="badge-wrap"><img class="command-badge" src="assets/xlabs-command-center-badge.png" alt="Emblema XLABS AI Command Center con las divisiones Code, Design y Marketing"></div></section>
-<section class="content wrap" id="divisions"><div class="head"><div><div class="eyebrow">01 / COMMAND STRUCTURE</div><h2 data-es="Tres divisiones. Una misión." data-en="Three divisions. One mission.">Tres divisiones. Una misión.</h2></div><p class="intro" data-es="Cada división reúne agentes con funciones concretas. El sistema crecerá por etapas, con herramientas que podamos probar y controlar." data-en="Each division groups agents with clear responsibilities. The system will grow in stages, with tools we can test and control.">Cada división reúne agentes con funciones concretas. El sistema crecerá por etapas, con herramientas que podamos probar y controlar.</p></div><div class="grid3">
-<article class="card" style="--accent:#00e5ff"><div class="icon">⌘</div><div class="eyebrow">CODE DIVISION</div><h3 data-es="Ingeniería y desarrollo" data-en="Engineering & development">Ingeniería y desarrollo</h3><p data-es="Revisión de código, diagnóstico de errores, pruebas y propuestas de mejora." data-en="Code review, bug diagnosis, testing and improvement proposals.">Revisión de código, diagnóstico de errores, pruebas y propuestas de mejora.</p><div class="tags"><span class="tag">Code Engineer</span><span class="tag">Bug Hunter</span><span class="tag">QA Tester</span><span class="tag">Code Auditor</span></div></article>
-<article class="card" style="--accent:#00ffd1"><div class="icon">◇</div><div class="eyebrow" style="color:#00ffd1">DESIGN DIVISION</div><h3 data-es="Diseño y experiencia" data-en="Design & experience">Diseño y experiencia</h3><p data-es="Identidad visual, interfaces, experiencia de usuario y recursos creativos." data-en="Visual identity, interfaces, user experience and creative assets.">Identidad visual, interfaces, experiencia de usuario y recursos creativos.</p><div class="tags"><span class="tag">UI/UX Designer</span><span class="tag">Creative Director</span><span class="tag">Visual Designer</span></div></article>
-<article class="card" style="--accent:#39ff14"><div class="icon">↗</div><div class="eyebrow" style="color:#39ff14">MARKETING DIVISION</div><h3 data-es="Marketing y crecimiento" data-en="Marketing & growth">Marketing y crecimiento</h3><p data-es="Investigación de mercado, estrategia, contenido y análisis de crecimiento." data-en="Market research, strategy, content and growth analysis.">Investigación de mercado, estrategia, contenido y análisis de crecimiento.</p><div class="tags"><span class="tag">Market Researcher</span><span class="tag">Marketing Strategist</span><span class="tag">Content Creator</span><span class="tag">Growth Analyst</span></div></article></div></section>
-<section class="content wrap" id="agents"><div class="head"><div><div class="eyebrow">02 / AGENT NETWORK</div><h2 data-es="Equipo especializado" data-en="Specialized team">Equipo especializado</h2></div><p class="intro" data-es="Roles previstos. Se activarán cuando cada agente tenga instrucciones, herramientas y pruebas definidas." data-en="Planned roles. Agents will be activated once instructions, tools and tests are defined.">Roles previstos. Se activarán cuando cada agente tenga instrucciones, herramientas y pruebas definidas.</p></div><div class="agents">
-<article class="agent"><span class="eyebrow">CODE</span><span class="planned"> · PLANNED</span><b>Code Engineer</b><p data-es="Prepara cambios en ramas de trabajo." data-en="Prepares changes in working branches.">Prepara cambios en ramas de trabajo.</p></article>
-<article class="agent"><span class="eyebrow">CODE</span><span class="planned"> · PLANNED</span><b>QA Tester</b><p data-es="Ejecuta pruebas y documenta resultados." data-en="Runs tests and documents results.">Ejecuta pruebas y documenta resultados.</p></article>
-<article class="agent"><span class="eyebrow" style="color:#00ffd1">DESIGN</span><span class="planned"> · PLANNED</span><b>UI/UX Designer</b><p data-es="Propone mejoras de interfaz y navegación." data-en="Proposes interface and navigation improvements.">Propone mejoras de interfaz y navegación.</p></article>
-<article class="agent"><span class="eyebrow" style="color:#39ff14">MARKETING</span><span class="planned"> · PLANNED</span><b>Content Creator</b><p data-es="Desarrolla contenido bilingüe para campañas." data-en="Creates bilingual campaign content.">Desarrolla contenido bilingüe para campañas.</p></article></div></section>
-<section class="content wrap" id="workflow"><div class="head"><div><div class="eyebrow">03 / CONTROLLED AUTOMATION</div><h2 data-es="Automatización con supervisión" data-en="Automation with oversight">Automatización con supervisión</h2></div><p class="intro" data-es="Los agentes preparan y verifican trabajo. Las acciones sensibles permanecen bajo tu control." data-en="Agents prepare and verify work. Sensitive actions remain under your control.">Los agentes preparan y verifican trabajo. Las acciones sensibles permanecen bajo tu control.</p></div><div class="steps"><article class="step"><strong>01 / ASSIGN</strong><h3 data-es="Asignar tarea" data-en="Assign task">Asignar tarea</h3><p data-es="Definir objetivo, proyecto y límites." data-en="Define objective, project and boundaries.">Definir objetivo, proyecto y límites.</p></article><article class="step"><strong>02 / EXECUTE</strong><h3 data-es="Agente especializado" data-en="Specialized agent">Agente especializado</h3><p data-es="Trabaja con permisos delimitados." data-en="Works with scoped permissions.">Trabaja con permisos delimitados.</p></article><article class="step"><strong>03 / VERIFY</strong><h3 data-es="Pruebas y revisión" data-en="Test and review">Pruebas y revisión</h3><p data-es="Genera evidencias, resultados y alertas." data-en="Produces evidence, results and alerts.">Genera evidencias, resultados y alertas.</p></article><article class="step"><strong>04 / APPROVE</strong><h3 data-es="Tu aprobación" data-en="Your approval">Tu aprobación</h3><p data-es="Tú decides qué se integra o publica." data-en="You decide what gets merged or published.">Tú decides qué se integra o publica.</p></article></div></section>
-<section class="content wrap"><div class="callout"><div><div class="eyebrow">XLABS ECOSYSTEM</div><h2 data-es="Un centro. Varios proyectos." data-en="One center. Multiple projects.">Un centro. Varios proyectos.</h2><p data-es="Preparado para organizar Xinergy Labs, XLABS AI, BestDeal Crypto y futuros proyectos, cada uno con su repositorio y permisos separados." data-en="Designed to organize Xinergy Labs, XLABS AI, BestDeal Crypto and future projects, each with its own repository and separate permissions.">Preparado para organizar Xinergy Labs, XLABS AI, BestDeal Crypto y futuros proyectos, cada uno con su repositorio y permisos separados.</p></div><a class="btn primary" href="https://github.com/" target="_blank" rel="noopener">GITHUB ↗</a></div></section></main>
-<footer><div class="wrap foot"><span>© <span id="year"></span> XINERGY LABS · XLABS COMMAND CENTER</span><span>BUILD • AUTOMATE • GROW</span><span data-es="Concepto inicial — agentes aún no conectados" data-en="Initial concept — agents not connected yet">Concepto inicial — agentes aún no conectados</span></div></footer>
+
+<header>
+<nav class="wrap">
+<a class="brand" href="#top">
+<span class="mark">X</span>
+<span>XLABS AI<small>COMMAND CENTER 4.0</small></span>
+</a>
+
+<div class="links">
+<a href="#structure" data-es="Estructura" data-en="Structure">Estructura</a>
+<a href="#agents" data-es="Agentes" data-en="Agents">Agentes</a>
+<a href="#projects" data-es="Proyectos" data-en="Projects">Proyectos</a>
+<a href="#workflow" data-es="Flujo de trabajo" data-en="Workflow">Flujo de trabajo</a>
+</div>
+
+<button class="btn" id="lang" type="button">ES / EN</button>
+</nav>
+</header>
+
+<main id="top">
+
+<section class="wrap hero">
+<div>
+<div class="eyebrow" data-es="EL CEREBRO CENTRAL DEL ECOSISTEMA" data-en="THE CENTRAL BRAIN OF THE ECOSYSTEM">
+EL CEREBRO CENTRAL DEL ECOSISTEMA
+</div>
+
+<h1>BUILD.<br><span>COMMAND.</span><br>GROW.</h1>
+
+<p class="lead"
+data-es="Una plataforma central de operaciones diseñada para coordinar cuatro proyectos estratégicos mediante módulos especializados de desarrollo, diseño, marketing, inteligencia de negocio y automatización."
+data-en="A central operations platform designed to coordinate four strategic projects through specialized development, design, marketing, business intelligence and automation modules.">
+Una plataforma central de operaciones diseñada para coordinar cuatro proyectos estratégicos mediante módulos especializados de desarrollo, diseño, marketing, inteligencia de negocio y automatización.
+</p>
+
+<div class="actions">
+<a class="btn primary" href="#structure" data-es="Explorar Command Center →" data-en="Explore Command Center →">Explorar Command Center →</a>
+<a class="btn" href="#projects" data-es="Ver proyectos" data-en="View projects">Ver proyectos</a>
+</div>
+
+<div class="note" data-es="ARQUITECTURA 4.0 · CONTROL CENTRALIZADO · SUPERVISIÓN HUMANA"
+data-en="ARCHITECTURE 4.0 · CENTRALIZED CONTROL · HUMAN OVERSIGHT">
+ARQUITECTURA 4.0 · CONTROL CENTRALIZADO · SUPERVISIÓN HUMANA
+</div>
+</div>
+
+<div class="core" aria-label="Representación visual del núcleo XLABS AI">
+<div class="orbit">
+<span>CODE</span>
+<span>DESIGN</span>
+<span>MARKETING</span>
+</div>
+<div class="symbol">X</div>
+</div>
+</section>
+
+<section class="content wrap" id="structure">
+<div class="head">
+<div>
+<div class="eyebrow">01 / COMMAND STRUCTURE</div>
+<h2 data-es="Un núcleo. Seis módulos." data-en="One core. Six modules.">Un núcleo. Seis módulos.</h2>
+</div>
+<p class="intro"
+data-es="COMMANDER coordina el trabajo. Los módulos especializados cumplen funciones diferentes y comparten el contexto del proyecto seleccionado."
+data-en="COMMANDER coordinates the work. Specialized modules perform different functions and share the context of the selected project.">
+COMMANDER coordina el trabajo. Los módulos especializados cumplen funciones diferentes y comparten el contexto del proyecto seleccionado.
+</p>
+</div>
+
+<div class="grid3">
+
+<article class="card" style="--accent:#f4f8ff">
+<div class="icon">◈</div>
+<div class="eyebrow">COMMANDER</div>
+<h3 data-es="Coordinación central" data-en="Central coordination">Coordinación central</h3>
+<p data-es="Organiza proyectos, tareas, prioridades y contexto. Es el punto central de interacción con el ecosistema."
+data-en="Organizes projects, tasks, priorities and context. It is the central interaction point for the ecosystem.">
+Organiza proyectos, tareas, prioridades y contexto. Es el punto central de interacción con el ecosistema.
+</p>
+<span class="status active" data-es="NÚCLEO DEL SISTEMA" data-en="SYSTEM CORE">NÚCLEO DEL SISTEMA</span>
+</article>
+
+<article class="card" style="--accent:#00e5ff">
+<div class="icon">⌘</div>
+<div class="eyebrow">CODE</div>
+<h3 data-es="Ingeniería y desarrollo" data-en="Engineering & development">Ingeniería y desarrollo</h3>
+<p data-es="Desarrollo, revisión de código, diagnóstico de errores, pruebas y mejoras técnicas."
+data-en="Development, code review, bug diagnosis, testing and technical improvements.">
+Desarrollo, revisión de código, diagnóstico de errores, pruebas y mejoras técnicas.
+</p>
+<span class="status active" data-es="MÓDULO EXISTENTE" data-en="EXISTING MODULE">MÓDULO EXISTENTE</span>
+</article>
+
+<article class="card" style="--accent:#00ffd1">
+<div class="icon">◇</div>
+<div class="eyebrow">DESIGN</div>
+<h3 data-es="Diseño y experiencia" data-en="Design & experience">Diseño y experiencia</h3>
+<p data-es="Identidad visual, interfaces, experiencia de usuario y biblioteca de recursos creativos."
+data-en="Visual identity, interfaces, user experience and creative resource library.">
+Identidad visual, interfaces, experiencia de usuario y biblioteca de recursos creativos.
+</p>
+<span class="status active" data-es="MÓDULO DISPONIBLE" data-en="MODULE AVAILABLE">MÓDULO DISPONIBLE</span>
+</article>
+
+<article class="card" style="--accent:#39ff14">
+<div class="icon">↗</div>
+<div class="eyebrow">MARKETING</div>
+<h3 data-es="Marketing y crecimiento" data-en="Marketing & growth">Marketing y crecimiento</h3>
+<p data-es="Estrategia, investigación de mercado, campañas, contenido y planificación de crecimiento."
+data-en="Strategy, market research, campaigns, content and growth planning.">
+Estrategia, investigación de mercado, campañas, contenido y planificación de crecimiento.
+</p>
+<span class="status active" data-es="MÓDULO DISPONIBLE" data-en="MODULE AVAILABLE">MÓDULO DISPONIBLE</span>
+</article>
+
+<article class="card" style="--accent:#ff0b55">
+<div class="icon">▥</div>
+<div class="eyebrow">BUSINESS INTELLIGENCE</div>
+<h3 data-es="Inteligencia de negocio" data-en="Business intelligence">Inteligencia de negocio</h3>
+<p data-es="Registro, análisis de indicadores, seguimiento de resultados y apoyo a las decisiones."
+data-en="Records, indicator analysis, performance tracking and decision support.">
+Registro, análisis de indicadores, seguimiento de resultados y apoyo a las decisiones.
+</p>
+<span class="status active" data-es="MÓDULO DISPONIBLE" data-en="MODULE AVAILABLE">MÓDULO DISPONIBLE</span>
+</article>
+
+<article class="card" style="--accent:#a855f7">
+<div class="icon">⟳</div>
+<div class="eyebrow">AUTOMATION</div>
+<h3 data-es="Automatización e integraciones" data-en="Automation & integrations">Automatización e integraciones</h3>
+<p data-es="Diseño y configuración de flujos de trabajo, eventos, procesos y futuras integraciones externas."
+data-en="Design and configuration of workflows, events, processes and future external integrations.">
+Diseño y configuración de flujos de trabajo, eventos, procesos y futuras integraciones externas.
+</p>
+<span class="status planned" data-es="EN DESARROLLO" data-en="IN DEVELOPMENT">EN DESARROLLO</span>
+</article>
+
+</div>
+</section>
+
+<section class="content wrap" id="agents">
+<div class="head">
+<div>
+<div class="eyebrow">02 / SPECIALIZED AGENTS</div>
+<h2 data-es="Una red de agentes especializados" data-en="A network of specialized agents">Una red de agentes especializados</h2>
+</div>
+<p class="intro"
+data-es="Los agentes representan funciones de trabajo. Su disponibilidad depende de sus instrucciones, herramientas, permisos y pruebas."
+data-en="Agents represent work functions. Their availability depends on instructions, tools, permissions and testing.">
+Los agentes representan funciones de trabajo. Su disponibilidad depende de sus instrucciones, herramientas, permisos y pruebas.
+</p>
+</div>
+
+<div class="agents">
+<article class="agent">
+<span class="eyebrow">COMMANDER</span>
+<b>Project Coordinator</b>
+<p data-es="Organiza prioridades y distribuye tareas." data-en="Organizes priorities and distributes tasks.">Organiza prioridades y distribuye tareas.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">CODE</span>
+<b>Code Engineer</b>
+<p data-es="Desarrollo y resolución de problemas técnicos." data-en="Development and technical problem solving.">Desarrollo y resolución de problemas técnicos.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">DESIGN</span>
+<b>Creative Director</b>
+<p data-es="Identidad visual y dirección creativa." data-en="Visual identity and creative direction.">Identidad visual y dirección creativa.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">MARKETING</span>
+<b>Growth Strategist</b>
+<p data-es="Estrategia, campañas y contenido." data-en="Strategy, campaigns and content.">Estrategia, campañas y contenido.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">BI</span>
+<b>Data Analyst</b>
+<p data-es="Indicadores, tendencias y rendimiento." data-en="Indicators, trends and performance.">Indicadores, tendencias y rendimiento.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">AUTOMATION</span>
+<b>Workflow Architect</b>
+<p data-es="Diseño de procesos e integraciones." data-en="Process and integration design.">Diseño de procesos e integraciones.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">CODE</span>
+<b>QA Tester</b>
+<p data-es="Pruebas y verificación de cambios." data-en="Testing and change verification.">Pruebas y verificación de cambios.</p>
+</article>
+
+<article class="agent">
+<span class="eyebrow">MARKETING</span>
+<b>Content Creator</b>
+<p data-es="Producción de contenido para los proyectos." data-en="Content production for projects.">Producción de contenido para los proyectos.</p>
+</article>
+</div>
+</section>
+
+<section class="content wrap" id="projects">
+<div class="head">
+<div>
+<div class="eyebrow">03 / STRATEGIC PORTFOLIO</div>
+<h2 data-es="Cuatro proyectos. Un ecosistema." data-en="Four projects. One ecosystem.">Cuatro proyectos. Un ecosistema.</h2>
+</div>
+<p class="intro"
+data-es="Cada proyecto conserva su identidad, objetivos y operaciones. COMMAND CENTER proporciona una estructura común de coordinación."
+data-en="Each project retains its identity, goals and operations. COMMAND CENTER provides a shared coordination structure.">
+Cada proyecto conserva su identidad, objetivos y operaciones. COMMAND CENTER proporciona una estructura común de coordinación.
+</p>
+</div>
+
+<div class="projects">
+
+<article class="project xinergy">
+<div class="eyebrow">01 / FITNESS · WEB3</div>
+<h3>XINERGY LABS</h3>
+<p data-es="Ecosistema de fitness, tecnología, entrenamiento, productos digitales y experiencias Web3."
+data-en="Fitness, technology, training, digital products and Web3 experiences.">
+Ecosistema de fitness, tecnología, entrenamiento, productos digitales y experiencias Web3.
+</p>
+<span class="sub" data-es="Productos: MiniApp, Match & Synth, Shooter y Cyber-Fit Protocols."
+data-en="Products: MiniApp, Match & Synth, Shooter and Cyber-Fit Protocols.">
+Productos: MiniApp, Match & Synth, Shooter y Cyber-Fit Protocols.
+</span>
+</article>
+
+<article class="project crypto">
+<div class="eyebrow">02 / CRYPTO · AI</div>
+<h3>BESTDEAL CRYPTO</h3>
+<p data-es="Inteligencia de mercado y análisis de activos digitales asistidos por IA."
+data-en="AI-assisted market intelligence and digital asset analysis.">
+Inteligencia de mercado y análisis de activos digitales asistidos por IA.
+</p>
+<span class="sub" data-es="Enfoque: datos, análisis, indicadores y herramientas de apoyo."
+data-en="Focus: data, analysis, indicators and decision-support tools.">
+Enfoque: datos, análisis, indicadores y herramientas de apoyo.
+</span>
+</article>
+
+<article class="project chaos">
+<div class="eyebrow">03 / MEDIA · COMMUNITY</div>
+<h3>ARQUITECTOS DEL CAOS</h3>
+<p data-es="Plataforma de contenido y comunidad centrada en disciplina, dignidad, propósito y transformación personal."
+data-en="Content and community platform focused on discipline, dignity, purpose and personal transformation.">
+Plataforma de contenido y comunidad centrada en disciplina, dignidad, propósito y transformación personal.
+</p>
+<span class="sub" data-es="Enfoque: contenido, comunidad y desarrollo de marca."
+data-en="Focus: content, community and brand development.">
+Enfoque: contenido, comunidad y desarrollo de marca.
+</span>
+</article>
+
+<article class="project inter">
+<div class="eyebrow">04 / HOSPITALITY · ENTERTAINMENT</div>
+<h3>INTERCARIBBEAN ENTERTAINMENT</h3>
+<p data-es="Proyecto empresarial orientado a entretenimiento hotelero, animación turística, producción de espectáculos y servicios."
+data-en="Business project focused on hotel entertainment, tourism animation, show production and services.">
+Proyecto empresarial orientado a entretenimiento hotelero, animación turística, producción de espectáculos y servicios.
+</p>
+<span class="sub" data-es="Línea de uniformes: X-Vibes."
+data-en="Uniform collection: X-Vibes.">
+Línea de uniformes: X-Vibes.
+</span>
+</article>
+
+</div>
+</section>
+
+<section class="content wrap" id="workflow">
+<div class="head">
+<div>
+<div class="eyebrow">04 / CONTROLLED OPERATIONS</div>
+<h2 data-es="Inteligencia con supervisión humana" data-en="Intelligence with human oversight">Inteligencia con supervisión humana</h2>
+</div>
+<p class="intro"
+data-es="El sistema organiza el trabajo y prepara resultados. Las acciones externas y sensibles requieren integraciones reales y los permisos correspondientes."
+data-en="The system organizes work and prepares results. External and sensitive actions require real integrations and appropriate permissions.">
+El sistema organiza el trabajo y prepara resultados. Las acciones externas y sensibles requieren integraciones reales y los permisos correspondientes.
+</p>
+</div>
+
+<div class="steps">
+<article class="step">
+<strong>01 / SELECT</strong>
+<h3 data-es="Seleccionar proyecto" data-en="Select project">Seleccionar proyecto</h3>
+<p data-es="Definir el contexto de trabajo." data-en="Define the working context.">Definir el contexto de trabajo.</p>
+</article>
+
+<article class="step">
+<strong>02 / ASSIGN</strong>
+<h3 data-es="Asignar módulo" data-en="Assign module">Asignar módulo</h3>
+<p data-es="Elegir la función especializada." data-en="Choose the specialized function.">Elegir la función especializada.</p>
+</article>
+
+<article class="step">
+<strong>03 / REVIEW</strong>
+<h3 data-es="Revisar resultados" data-en="Review results">Revisar resultados</h3>
+<p data-es="Verificar entregables y evidencias." data-en="Verify deliverables and evidence.">Verificar entregables y evidencias.</p>
+</article>
+
+<article class="step">
+<strong>04 / APPROVE</strong>
+<h3 data-es="Aprobar acciones" data-en="Approve actions">Aprobar acciones</h3>
+<p data-es="Autorizar cambios y operaciones externas." data-en="Authorize changes and external operations.">Autorizar cambios y operaciones externas.</p>
+</article>
+</div>
+</section>
+
+<section class="content wrap">
+<div class="callout">
+<div>
+<div class="eyebrow">XLABS AI COMMAND CENTER 4.0</div>
+<h2 data-es="Un centro de mando. Cuatro proyectos." data-en="One command center. Four projects.">
+Un centro de mando. Cuatro proyectos.
+</h2>
+<p data-es="Una arquitectura común para organizar el trabajo, desarrollar herramientas y hacer crecer el ecosistema XLABS, manteniendo el control de cada proyecto."
+data-en="A shared architecture to organize work, develop tools and grow the XLABS ecosystem while maintaining control of every project.">
+Una arquitectura común para organizar el trabajo, desarrollar herramientas y hacer crecer el ecosistema XLABS, manteniendo el control de cada proyecto.
+</p>
+</div>
+<a class="btn primary" href="https://github.com/ContinoDidie/xlabs-ai-command-center" target="_blank" rel="noopener">GITHUB ↗</a>
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="wrap foot">
+<span>© <span id="year"></span> XINERGY LABS · XLABS COMMAND CENTER</span>
+<span>BUILD • COMMAND • GROW</span>
+<span data-es="Arquitectura 4.0 — capacidades sujetas a integración"
+data-en="Architecture 4.0 — capabilities subject to integration">
+Arquitectura 4.0 — capacidades sujetas a integración
+</span>
+</div>
+</footer>
+
 <script>
-(()=>{let lang='es';document.getElementById('lang').addEventListener('click',()=>{lang=lang==='es'?'en':'es';document.documentElement.lang=lang;document.querySelectorAll('[data-es][data-en]').forEach(e=>e.textContent=e.dataset[lang])});document.getElementById('year').textContent=new Date().getFullYear()})();
-</script></body></html>
+(() => {
+  let lang = "es";
+
+  const langButton = document.getElementById("lang");
+
+  function applyLanguage(nextLang) {
+    lang = nextLang === "en" ? "en" : "es";
+
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll("[data-es][data-en]").forEach((element) => {
+      element.textContent = element.dataset[lang];
+    });
+
+    try {
+      localStorage.setItem("xlabs_lang", lang);
+    } catch (_) {}
+  }
+
+  if (langButton) {
+    langButton.addEventListener("click", () => {
+      applyLanguage(lang === "es" ? "en" : "es");
+    });
+  }
+
+  try {
+    const savedLang = localStorage.getItem("xlabs_lang");
+    if (savedLang === "en") applyLanguage("en");
+  } catch (_) {}
+
+  const year = document.getElementById("year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+})();
+</script>
+
+</body>
+</html>
