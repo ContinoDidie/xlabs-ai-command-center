@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050212">
+<title>XLABS AI | Automation</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050212;--panel:#0b1020;--cyan:#00e5ff;--teal:#00ffd1;--green:#39ff14;--purple:#a855f7;--text:#f4f8ff;--muted:#9aabc0;--line:#18334b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b0e2e,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#050212ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px}
+.mark{width:38px;height:38px;border:1px solid var(--purple);border-radius:11px;display:grid;place-items:center;color:var(--purple);font-size:18px;box-shadow:0 0 16px #a855f730}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px}
+.btn{border:1px solid #24506a;border-radius:10px;padding:9px 14px;background:#0b1728;color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,var(--purple),#00e5ff);color:#050212;border:0}
+.top-actions{display:flex;gap:8px;align-items:center}
+main{padding:28px 0 56px}
+.eyebrow{color:var(--purple);font-size:10px;letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(28px,4vw,42px);margin:8px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.flows{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.flow{padding:18px;border-radius:15px;background:linear-gradient(150deg,#120d22,#080b16);border:1px solid var(--line)}
+.flow-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.badge{font-size:10px;padding:4px 8px;border-radius:999px;font-weight:800;border:1px solid #2c4a63;background:#091526;color:var(--teal)}
+.badge.off{color:var(--muted);border-color:#263547}
+.flow h3{margin:6px 0;font-size:16px}
+.flow p{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{padding:20px;border-radius:16px;background:linear-gradient(150deg,#0c1728,#080b16);border:1px solid var(--line)}
+.panel h2{margin:0 0 12px;font-size:17px}
+input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid #223b52;background:#070e1b;color:var(--text);font-size:12px;margin-bottom:10px}
+.log-box{background:#060a14;border:1px solid #152b40;border-radius:10px;padding:12px;min-height:150px;max-height:240px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#b8cbe0;line-height:1.6}
+footer{border-top:1px solid #172a3d;padding:24px 0;color:#71859c;font-size:10px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:820px){.flows,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark">⚙️</span>
+      <span>XLABS AUTO<small data-es="OPERACIONES CONECTADAS" data-en="CONNECTED OPERATIONS">OPERACIONES CONECTADAS</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="index.html" data-es="← Commander" data-en="← Commander">← Commander</a>
+      <button class="btn" id="lang">ES / EN</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">06 / AUTOMATION & BACKEND BRIDGE</div>
+  <h1 data-es="Flujos, Bots y Webhooks" data-en="Flows, Bots & Webhooks">Flujos, Bots y Webhooks</h1>
+  <p class="sub">
+    <span data-es="Contexto activo:" data-en="Active context:">Contexto activo:</span>
+    <strong id="auto-project" style="color:var(--purple)">Xinergy Labs</strong>
+  </p>
+
+  <section class="flows" id="flows-container"></section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2 data-es="Disparador de Webhook / Edge Function" data-en="Webhook / Edge Function Trigger">Disparador de Webhook / Edge Function</h2>
+      <p style="font-size:12px;color:var(--muted);line-height:1.5">La ejecución externa se habilitará desde el backend con endpoints autorizados y secretos protegidos. No se aceptan URLs arbitrarias desde el navegador.</p>
+      <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Evento o acción" data-en="Event or action">Evento o acción</label>
+      <input id="wh-event" type="text" value="ping_check">
+      <button class="btn primary" id="btn-trigger" style="width:100%" data-es="Ejecutar prueba controlada" data-en="Run controlled test">Ejecutar prueba controlada</button>
+    </div>
+
+    <div class="panel">
+      <h2 data-es="Bitácora de Ejecución" data-en="Execution Log">Bitácora de Ejecución</h2>
+      <div class="log-box" id="auto-log"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year"></span> XINERGY LABS · XLABS AI COMMAND CENTER 4.0</span>
+    <span>MODULE 06 · AUTOMATION</span>
+  </div>
+</footer>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const FLOW_KEY = "xlabs_auto_flows_v2";
+  const getProject = () => window.XLABS_CORE?.getProject?.() || "Xinergy Labs";
+  const readFlows = () => { try { const d=JSON.parse(localStorage.getItem(FLOW_KEY)||"{}"); return d&&typeof d==="object"?d:{}; } catch (_) { return {}; } };
+  const defaultFlows = [
+    { id: "tg-gastos", name: "Bot Gastos del Hogar (Telegram)", desc: "Recibe 'Producto, Cantidad Unidad, Precio', clasifica y guarda en Supabase.", active: true },
+    { id: "tg-miniapp", name: "MiniApp Sync & Eventos", desc: "Sincroniza sesiones, referidos y recompensas entre Telegram y el backend.", active: true },
+    { id: "alerts-bridge", name: "Alertas & Reporte Mensual", desc: "Prepara cierres mensuales y notificaciones bajo supervisión.", active: false }
+  ];
+
+  let flows = Array.isArray(readFlows()[getProject()]) ? readFlows()[getProject()] : defaultFlows.map(x=>({...x}));
+  function persistFlows(){const d=readFlows();d[getProject()]=flows;try{localStorage.setItem(FLOW_KEY,JSON.stringify(d));}catch(_){addLog("No se pudo guardar la configuración.");}}
+
+  function addLog(msg) {
+    const box = document.getElementById("auto-log");
+    const stamp = new Date().toLocaleTimeString();
+    const row=document.createElement("div"); row.textContent=`[${stamp}] ${msg}`; box.prepend(row);
+  }
+
+  function renderFlows() {
+    const box=document.getElementById("flows-container");box.replaceChildren();
+    flows.forEach((f,i)=>{
+      const card=document.createElement("article");card.className="flow";
+      const head=document.createElement("div");head.className="flow-head";
+      const tag=document.createElement("span");tag.className="eyebrow";tag.textContent=`FLOW 0${i+1}`;
+      const badge=document.createElement("span");badge.className=`badge ${f.active?"":"off"}`;badge.textContent=f.active?"CONFIGURADO":"PAUSADO";head.append(tag,badge);
+      const title=document.createElement("h3");title.textContent=f.name;
+      const desc=document.createElement("p");desc.textContent=f.desc;
+      const note=document.createElement("p");note.textContent="Estado local de configuración. No inicia ni detiene procesos del backend.";
+      const btn=document.createElement("button");btn.className="btn";btn.type="button";btn.textContent=f.active?"Pausar configuración":"Activar configuración";
+      btn.addEventListener("click",()=>{f.active=!f.active;persistFlows();addLog(`Configuración local ${f.name}: ${f.active?"activada":"pausada"}.`);renderFlows();});
+      card.append(head,title,desc,note,btn);box.append(card);
+    });
+  }
+  document.getElementById("btn-trigger").addEventListener("click",()=>{
+    const ev=document.getElementById("wh-event").value.trim()||"ping_check";
+    addLog(`PRUEBA LOCAL [${getProject()}]: "${ev}" anotado. No se envió webhook ni se ejecutó Edge Function.`);
+  });
+
+  function syncProject() {
+    const proj = getProject();
+    document.getElementById("auto-project").textContent = proj;
+    flows = Array.isArray(readFlows()[proj]) ? readFlows()[proj] : defaultFlows.map(x=>({...x}));
+    renderFlows();
+  }
+
+  window.addEventListener("xlabs:projectchange", syncProject);
+  document.addEventListener("DOMContentLoaded", () => {
+    syncProject();
+    renderFlows();
+    addLog("Módulo Automation listo.");
+  });
+})();
+</script>
+</body>
+</html>
