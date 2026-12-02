@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050212">
+<title>XLABS AI | Marketing</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050212;--panel:#0b1020;--cyan:#00e5ff;--teal:#00ffd1;--green:#39ff14;--crimson:#ff0b55;--purple:#a855f7;--text:#f4f8ff;--muted:#9aabc0;--line:#18334b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#0e2914,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#050212ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px}
+.mark{width:38px;height:38px;border:1px solid var(--green);border-radius:11px;display:grid;place-items:center;color:var(--green);font-size:18px;box-shadow:0 0 16px #39ff1430}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px}
+.btn{border:1px solid #24506a;border-radius:10px;padding:9px 14px;background:#0b1728;color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,var(--green),var(--teal));color:#04120b;border:0}
+.top-actions{display:flex;gap:8px;align-items:center}
+main{padding:28px 0 56px}
+.eyebrow{color:var(--green);font-size:10px;letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(28px,4vw,42px);margin:8px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.grid2{display:grid;grid-template-columns:1fr 1.15fr;gap:15px}
+.panel{padding:20px;border-radius:16px;background:linear-gradient(150deg,#0c1728,#080b16);border:1px solid var(--line)}
+.panel h2{margin:0 0 12px;font-size:17px}
+input,textarea,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid #223b52;background:#070e1b;color:var(--text);font-size:12px;margin-bottom:10px}
+textarea{min-height:92px;resize:vertical}
+.post-list{display:grid;gap:10px;max-height:420px;overflow:auto}
+.post-card{padding:13px;border-radius:11px;background:#070d19;border:1px solid #182e45}
+.post-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--green);font-weight:700}
+.post-card p{margin:0 0 8px;font-size:12px;color:#d2dfee;line-height:1.55;white-space:pre-line}
+.toast{position:fixed;bottom:18px;right:18px;background:#0b2412;border:1px solid var(--green);color:var(--green);padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.show{opacity:1}
+footer{border-top:1px solid #172a3d;padding:24px 0;color:#71859c;font-size:10px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark">📢</span>
+      <span>XLABS MKT<small data-es="ESTRATEGIA Y CRECIMIENTO" data-en="STRATEGY & GROWTH">ESTRATEGIA Y CRECIMIENTO</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="index.html" data-es="← Commander" data-en="← Commander">← Commander</a>
+      <button class="btn" id="lang">ES / EN</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">04 / MARKETING & MONETIZATION DIVISION</div>
+  <h1 data-es="Campañas y Contenido" data-en="Campaigns & Content">Campañas y Contenido</h1>
+  <p class="sub">
+    <span data-es="Proyecto activo:" data-en="Active project:">Proyecto activo:</span>
+    <strong id="mkt-project" style="color:var(--green)">Xinergy Labs</strong>
+  </p>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2 data-es="Crear / Registrar Publicación" data-en="Create / Log Post">Crear / Registrar Publicación</h2>
+      <form id="mkt-form">
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Canal" data-en="Channel">Canal</label>
+        <select id="m-channel">
+          <option value="Telegram">Telegram</option>
+          <option value="Instagram">Instagram</option>
+          <option value="X / Twitter">X / Twitter</option>
+          <option value="Pinterest">Pinterest</option>
+        </select>
+
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Objetivo / Llamada a la acción" data-en="Goal / Call to Action">Objetivo / Llamada a la acción</label>
+        <input id="m-cta" type="text" placeholder="Ej. Entrar al MiniApp / Visitar tienda">
+
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Texto de la publicación" data-en="Post copy">Texto de la publicación</label>
+        <textarea id="m-copy" placeholder="Escribe el copy o genera una base rápida..." required></textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" id="btn-draft" data-es="Generar base rápida" data-en="Generate quick draft">Generar base rápida</button>
+          <button class="btn primary" type="submit" style="flex:1" data-es="+ Guardar publicación" data-en="+ Save post">+ Guardar publicación</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 data-es="Historial de Publicaciones (Sin Repetir)" data-en="Post History (No Repeats)">Historial de Publicaciones (Sin Repetir)</h2>
+      <div class="post-list" id="mkt-list"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year"></span> XINERGY LABS · XLABS AI COMMAND CENTER 4.0</span>
+    <span>MODULE 04 · MARKETING</span>
+  </div>
+</footer>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const STORAGE_KEY = "xlabs_mkt_posts_v2";
+  const getProject = () => window.XLABS_CORE?.getProject?.() || "Xinergy Labs";
+  const readStore = () => { try { const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); return d&&typeof d==="object"?d:{}; } catch (_) { return {}; } };
+  let posts = Array.isArray(readStore()[getProject()]) ? readStore()[getProject()] : [];
+  function persistItems() { const d=readStore(); d[getProject()]=posts; try { localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); } catch (_) { alert("No se pudo guardar: almacenamiento lleno."); } }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__mktToast);
+    window.__mktToast = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  document.getElementById("btn-draft").addEventListener("click", () => {
+    const proj = window.XLABS_CORE ? window.XLABS_CORE.getProject() : "Xinergy Labs";
+    const ch = document.getElementById("m-channel").value;
+    const cta = document.getElementById("m-cta").value.trim() || "Ver más";
+    const lang = window.XLABS_CORE ? window.XLABS_CORE.getLang() : "es";
+
+    if (lang === "en") {
+      document.getElementById("m-copy").value = `${proj} [${ch}]: High-focus execution and fresh updates live now. → ${cta}`;
+    } else {
+      document.getElementById("m-copy").value = `${proj} [${ch}]: Enfoque, ritmo y novedades listas para probar. → ${cta}`;
+    }
+  });
+
+  window.__copyPost = (idx) => {
+    const p = posts[idx];
+    if (!p) return;
+    navigator.clipboard?.writeText(p.copy).catch(() => {});
+    showToast("Copy copiado");
+  };
+
+  window.__deletePost = (idx) => {
+    posts.splice(idx, 1);
+    persistItems();
+    renderPosts();
+  };
+
+  function renderPosts() {
+    const list=document.getElementById("mkt-list"); list.replaceChildren();
+    if(!posts.length){const p=document.createElement("p");p.textContent="Sin publicaciones registradas para este proyecto.";list.append(p);return;}
+    posts.slice().reverse().forEach((item,r)=>{
+      const idx=posts.length-1-r,card=document.createElement("div");card.className="post-card";
+      const head=document.createElement("div");head.className="post-head";
+      const meta=document.createElement("span");meta.textContent=`${item.channel||"Canal"} · ${item.project||"General"}`;
+      const cta=document.createElement("span");cta.textContent=item.cta||"";
+      head.append(meta,cta);const copy=document.createElement("p");copy.textContent=item.copy||"";
+      const actions=document.createElement("div");
+      [["Copiar",()=>window.__copyPost(idx)],["Borrar",()=>window.__deletePost(idx)]].forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=label;b.addEventListener("click",fn);actions.append(b);});
+      card.append(head,copy,actions);list.append(card);
+    });
+  }
+
+  document.getElementById("mkt-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const proj = window.XLABS_CORE ? window.XLABS_CORE.getProject() : "Xinergy Labs";
+    posts.push({
+      project: proj,
+      channel: document.getElementById("m-channel").value,
+      cta: document.getElementById("m-cta").value.trim(),
+      copy: document.getElementById("m-copy").value.trim()
+    });
+    persistItems();
+    e.target.reset();
+    renderPosts();
+    showToast("Publicación guardada");
+  });
+
+  function syncProject() {
+    const proj = getProject();
+    document.getElementById("mkt-project").textContent = proj;
+    posts = Array.isArray(readStore()[proj]) ? readStore()[proj] : [];
+    renderPosts();
+  }
+
+  window.addEventListener("xlabs:projectchange", syncProject);
+  document.addEventListener("DOMContentLoaded", () => {
+    syncProject();
+    renderPosts();
+  });
+})();
+</script>
+</body>
+</html>
