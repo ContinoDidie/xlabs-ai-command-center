@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050212">
+<title>XLABS AI | Design</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050212;--panel:#0b1020;--cyan:#00e5ff;--teal:#00ffd1;--green:#39ff14;--crimson:#ff0b55;--purple:#a855f7;--text:#f4f8ff;--muted:#9aabc0;--line:#18334b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#0b2829,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#050212ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px}
+.mark{width:38px;height:38px;border:1px solid var(--teal);border-radius:11px;display:grid;place-items:center;color:var(--teal);font-size:18px;box-shadow:0 0 16px #00ffd130}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px}
+.btn{border:1px solid #24506a;border-radius:10px;padding:9px 14px;background:#0b1728;color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,var(--teal),var(--cyan));color:#041214;border:0}
+.top-actions{display:flex;gap:8px;align-items:center}
+main{padding:28px 0 56px}
+.eyebrow{color:var(--teal);font-size:10px;letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(28px,4vw,42px);margin:8px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}
+.swatch{padding:12px;border-radius:12px;background:#091220;border:1px solid var(--line);cursor:pointer;text-align:left}
+.chip{height:28px;border-radius:8px;margin-bottom:8px;border:1px solid #ffffff22}
+.swatch b{display:block;font-size:12px}
+.swatch span{font-size:10px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1.15fr;gap:15px}
+.panel{padding:20px;border-radius:16px;background:linear-gradient(150deg,#0c1728,#080b16);border:1px solid var(--line)}
+.panel h2{margin:0 0 12px;font-size:17px}
+input,textarea,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid #223b52;background:#070e1b;color:var(--text);font-size:12px;margin-bottom:10px}
+textarea{min-height:84px;resize:vertical}
+.prompt-list{display:grid;gap:10px;max-height:360px;overflow:auto}
+.prompt-item{padding:12px;border-radius:11px;background:#070d19;border:1px solid #182e45}
+.prompt-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.prompt-item p{margin:0 0 8px;font-size:12px;color:#c9d6e5;line-height:1.5;word-break:break-word}
+.toast{position:fixed;bottom:18px;right:18px;background:#0b2324;border:1px solid var(--teal);color:var(--teal);padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.show{opacity:1}
+footer{border-top:1px solid #172a3d;padding:24px 0;color:#71859c;font-size:10px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:860px){.swatches{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){.swatches{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark">🎨</span>
+      <span>XLABS DESIGN<small data-es="IDENTIDAD Y EXPERIENCIA" data-en="IDENTITY & EXPERIENCE">IDENTIDAD Y EXPERIENCIA</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="index.html" data-es="← Commander" data-en="← Commander">← Commander</a>
+      <button class="btn" id="lang">ES / EN</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">03 / DESIGN & CREATIVE DIVISION</div>
+  <h1 data-es="Identidad, UI/UX y Prompts" data-en="Identity, UI/UX & Prompts">Identidad, UI/UX y Prompts</h1>
+  <p class="sub">
+    <span data-es="Proyecto activo:" data-en="Active project:">Proyecto activo:</span>
+    <strong id="des-project" style="color:var(--teal)">Xinergy Labs</strong>
+  </p>
+
+  <section class="swatches" id="swatches"></section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2 data-es="Nuevo Prompt / Recurso Visual" data-en="New Visual Prompt / Asset">Nuevo Prompt / Recurso Visual</h2>
+      <form id="prompt-form">
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Título o etiqueta" data-en="Title or tag">Título o etiqueta</label>
+        <input id="p-title" type="text" placeholder="Ej. Avatar Cyberpunk Runner / Banner" required>
+
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Categoría" data-en="Category">Categoría</label>
+        <select id="p-cat">
+          <option value="Avatar / Character">Avatar / Character</option>
+          <option value="UI / Mockup">UI / Mockup</option>
+          <option value="Streetwear / Merch">Streetwear / Merch</option>
+          <option value="Social Banner">Social Banner</option>
+        </select>
+
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Prompt</label>
+        <textarea id="p-text" placeholder="Describe estilo, iluminación, composición y paleta..." required></textarea>
+
+        <button class="btn primary" type="submit" style="width:100%" data-es="+ Guardar en biblioteca" data-en="+ Save to library">+ Guardar en biblioteca</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 data-es="Biblioteca Guardada (Sin Repetir)" data-en="Saved Library (No Repeats)">Biblioteca Guardada (Sin Repetir)</h2>
+      <div class="prompt-list" id="prompt-list"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year"></span> XINERGY LABS · XLABS AI COMMAND CENTER 4.0</span>
+    <span>MODULE 03 · DESIGN</span>
+  </div>
+</footer>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const PALETTE = [
+    { name: "Obsidian BG", hex: "#050212" },
+    { name: "Cyber Cyan", hex: "#00e5ff" },
+    { name: "Neon Teal", hex: "#00ffd1" },
+    { name: "Matrix Green", hex: "#39ff14" },
+    { name: "Crimson Alert", hex: "#ff0b55" },
+    { name: "Plasma Purple", hex: "#a855f7" }
+  ];
+
+  const STORAGE_KEY = "xlabs_design_prompts_v2";
+  const getProject = () => window.XLABS_CORE?.getProject?.() || "Xinergy Labs";
+  const readStore = () => { try { const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); return d&&typeof d==="object"?d:{}; } catch (_) { return {}; } };
+  let prompts = Array.isArray(readStore()[getProject()]) ? readStore()[getProject()] : [];
+  function persistItems() { const d=readStore(); d[getProject()]=prompts; try { localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); } catch (_) { alert("No se pudo guardar: almacenamiento lleno."); } }
+  const defaultPrompts = [
+    {
+      title: "Cyber Runner Tactical Avatar",
+      cat: "Avatar / Character",
+      text: "Futuristic street runner avatar on #050212 obsidian background, rim lighting in neon cyan #00e5ff and green #39ff14, sharp tactical visor, high contrast."
+    },
+    {
+      title: "Dark Streetwear Lookbook Frame",
+      cat: "Streetwear / Merch",
+      text: "Editorial urban fitness apparel shot in low-key dark studio, subtle neon green #39ff14 and teal #00ffd1 accent reflections, clean composition."
+    }
+  ];
+
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function renderSwatches() {
+    const box = document.getElementById("swatches");
+    box.innerHTML = PALETTE.map((c) => `
+      <button class="swatch" type="button" onclick="window.__copyHex('${c.hex}')">
+        <div class="chip" style="background:${c.hex}"></div>
+        <b>${c.name}</b>
+        <span>${c.hex}</span>
+      </button>
+    `).join("");
+  }
+
+  window.__copyHex = (hex) => {
+    navigator.clipboard?.writeText(hex).catch(() => {});
+    showToast(`Copiado: ${hex}`);
+  };
+
+  window.__copyPrompt = (idx) => {
+    const item = prompts[idx];
+    if (!item) return;
+    navigator.clipboard?.writeText(item.text).catch(() => {});
+    showToast("Prompt copiado");
+  };
+
+  window.__deletePrompt = (idx) => {
+    prompts.splice(idx, 1);
+    persistItems();
+    renderPrompts();
+  };
+
+  function renderPrompts() {
+    const list=document.getElementById("prompt-list"); list.replaceChildren();
+    if (!prompts.length) { const p=document.createElement("p"); p.textContent="No hay prompts guardados para este proyecto."; list.append(p); return; }
+    prompts.slice().reverse().forEach((item,r)=> {
+      const idx=prompts.length-1-r, card=document.createElement("div"); card.className="prompt-item";
+      const top=document.createElement("div"); top.className="prompt-top";
+      const title=document.createElement("strong"); title.textContent=item.title||"Sin título";
+      const cat=document.createElement("span"); cat.textContent=item.cat||"General";
+      top.append(title,cat); const body=document.createElement("p"); body.textContent=item.text||"";
+      const actions=document.createElement("div");
+      [["Copiar",()=>window.__copyPrompt(idx)],["Borrar",()=>window.__deletePrompt(idx)]].forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=label;b.addEventListener("click",fn);actions.append(b);});
+      card.append(top,body,actions); list.append(card);
+    });
+  }
+
+  document.getElementById("prompt-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    prompts.push({
+      title: document.getElementById("p-title").value.trim(),
+      cat: document.getElementById("p-cat").value,
+      text: document.getElementById("p-text").value.trim()
+    });
+    persistItems();
+    e.target.reset();
+    renderPrompts();
+    showToast("Guardado en biblioteca");
+  });
+
+  function syncProject() {
+    const proj = getProject();
+    document.getElementById("des-project").textContent = proj;
+    prompts = Array.isArray(readStore()[proj]) ? readStore()[proj] : [];
+    renderPrompts();
+  }
+
+  window.addEventListener("xlabs:projectchange", syncProject);
+  document.addEventListener("DOMContentLoaded", () => {
+    syncProject();
+    renderSwatches();
+    renderPrompts();
+  });
+})();
+</script>
+</body>
+</html>
