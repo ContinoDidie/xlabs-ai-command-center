@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050212">
+<title>XLABS AI | Business Intelligence</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050212;--panel:#0b1020;--cyan:#00e5ff;--teal:#00ffd1;--green:#39ff14;--crimson:#ff0b55;--text:#f4f8ff;--muted:#9aabc0;--line:#18334b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1b0c24,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#050212ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px}
+.mark{width:38px;height:38px;border:1px solid var(--crimson);border-radius:11px;display:grid;place-items:center;color:var(--crimson);font-size:18px;box-shadow:0 0 16px #ff0b5530}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2.5px}
+.btn{border:1px solid #24506a;border-radius:10px;padding:9px 14px;background:#0b1728;color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
+.btn.primary{background:linear-gradient(100deg,var(--crimson),#ff5e8e);color:#fff;border:0}
+.top-actions{display:flex;gap:8px;align-items:center}
+main{padding:28px 0 56px}
+.eyebrow{color:var(--crimson);font-size:10px;letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(28px,4vw,42px);margin:8px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{padding:18px;border-radius:15px;background:linear-gradient(150deg,#120d1f,#080b16);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:var(--crimson)}
+.kpi span{display:block;color:var(--muted);font-size:11px}
+.kpi strong{display:block;font-size:24px;margin:8px 0 4px;color:var(--text)}
+.kpi small{color:var(--green);font-size:11px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1.3fr .7fr;gap:15px}
+.panel{padding:20px;border-radius:16px;background:linear-gradient(150deg,#0c1728,#080b16);border:1px solid var(--line)}
+.panel h2{margin:0 0 14px;font-size:17px}
+canvas{width:100%;height:230px;display:block;background:#060a14;border:1px solid #152b40;border-radius:10px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+input,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid #223b52;background:#070e1b;color:var(--text);font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}
+th,td{padding:9px 8px;border-bottom:1px solid #14273b;text-align:left}
+th{color:var(--muted);font-size:11px}
+footer{border-top:1px solid #172a3d;padding:24px 0;color:#71859c;font-size:10px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark">📊</span>
+      <span>XLABS BI<small data-es="INTELIGENCIA DE NEGOCIOS" data-en="BUSINESS INTELLIGENCE">INTELIGENCIA DE NEGOCIOS</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="btn" href="index.html" data-es="← Commander" data-en="← Commander">← Commander</a>
+      <button class="btn" id="lang">ES / EN</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">05 / BUSINESS INTELLIGENCE MODULE</div>
+  <h1 data-es="Métricas y Rendimiento" data-en="Metrics & Performance">Métricas y Rendimiento</h1>
+  <p class="sub">
+    <span data-es="Proyecto activo:" data-en="Active project:">Proyecto activo:</span>
+    <strong id="bi-project" style="color:var(--crimson)">Xinergy Labs</strong>
+  </p>
+
+  <section class="kpis">
+    <div class="kpi">
+      <span data-es="Ingresos / Ventas (30d)" data-en="Revenue / Sales (30d)">Ingresos / Ventas (30d)</span>
+      <strong id="kpi-rev">—</strong>
+      <small id="kpi-rev-sub">Sin datos registrados</small>
+    </div>
+    <div class="kpi">
+      <span data-es="CPM / eCPM Promedio" data-en="Average CPM / eCPM">CPM / eCPM Promedio</span>
+      <strong id="kpi-cpm">—</strong>
+      <small data-es="Tráfico MiniApp + Web" data-en="MiniApp + Web traffic">Tráfico MiniApp + Web</small>
+    </div>
+    <div class="kpi">
+      <span data-es="Usuarios / Sesiones" data-en="Users / Sessions">Usuarios / Sesiones</span>
+      <strong id="kpi-users">—</strong>
+      <small data-es="Retención D7 activa" data-en="D7 retention active">Retención D7 activa</small>
+    </div>
+    <div class="kpi">
+      <span data-es="Conversión / CTR" data-en="Conversion / CTR">Conversión / CTR</span>
+      <strong id="kpi-conv">—</strong>
+      <small data-es="Eventos y referidos" data-en="Events & referrals">Eventos y referidos</small>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2 data-es="Curva de Rendimiento Diario" data-en="Daily Performance Curve">Curva de Rendimiento Diario</h2>
+      <canvas id="biChart" width="640" height="230"></canvas>
+      <table>
+        <thead>
+          <tr>
+            <th data-es="Fecha" data-en="Date">Fecha</th>
+            <th data-es="Canal" data-en="Channel">Canal</th>
+            <th data-es="Métrica" data-en="Metric">Métrica</th>
+            <th data-es="Valor" data-en="Value">Valor</th>
+          </tr>
+        </thead>
+        <tbody id="bi-table-body"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2 data-es="Registrar Lectura Rápida" data-en="Log Quick Metric">Registrar Lectura Rápida</h2>
+      <form id="bi-form">
+        <div class="form-row">
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Canal" data-en="Channel">Canal</label>
+            <select id="bi-channel">
+              <option value="Telegram MiniApp">Telegram MiniApp</option>
+              <option value="Shopify / Storefront">Shopify / Storefront</option>
+              <option value="Social / Organic">Social / Organic</option>
+              <option value="Crypto / Trading">Crypto / Trading</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Tipo de dato" data-en="Metric type">Tipo de dato</label>
+            <select id="bi-type">
+              <option value="Ingresos ($)">Ingresos ($)</option>
+              <option value="Sesiones">Sesiones</option>
+              <option value="CPM ($)">CPM ($)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Valor numérico" data-en="Numeric value">Valor numérico</label>
+            <input id="bi-val" type="number" step="0.01" placeholder="Ej. 245.50" required>
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px" data-es="Nota corta" data-en="Short note">Nota corta</label>
+            <input id="bi-note" type="text" placeholder="Ej. Campaña reel / torneo">
+          </div>
+        </div>
+        <button class="btn primary" type="submit" style="width:100%" data-es="+ Guardar métrica" data-en="+ Save metric">+ Guardar métrica</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year"></span> XINERGY LABS · XLABS AI COMMAND CENTER 4.0</span>
+    <span>MODULE 05 · BUSINESS INTELLIGENCE</span>
+  </div>
+</footer>
+
+<script src="core.js"></script>
+<script>
+(() => {
+  const STORAGE_KEY = "xlabs_bi_logs_v1";
+  const getProject = () => window.XLABS_CORE?.getProject?.() || "Xinergy Labs";
+  const readBI = () => { try { const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"); return d&&typeof d==="object"?d:{}; } catch (_) { return {}; } };
+  let logs = Array.isArray(readBI()[getProject()]) ? readBI()[getProject()] : [];
+  function persistBI(){const d=readBI();d[getProject()]=logs;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(d));}catch(_){alert("No se pudo guardar: almacenamiento lleno.");}}
+
+  function renderChart(series) {
+    const canvas = document.getElementById("biChart");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const selectedType=document.getElementById("bi-type").value;
+    const values=series.filter(x=>x.type===selectedType).map(x=>Number(x.val)).filter(Number.isFinite);
+    if(!values.length){ctx.fillStyle="#9aabc0";ctx.font="13px Arial";ctx.fillText("Sin lecturas para esta métrica",24,118);return;}
+    const max = Math.max(...values, 1);
+    const min = Math.min(...values, 0);
+    const padX = 36;
+    const padY = 24;
+
+    ctx.strokeStyle = "#172d44";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padY + ((h - padY * 2) / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(w - 16, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#ff0b55";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    values.forEach((v, idx) => {
+      const x = padX + ((w - padX - 16) / Math.max(values.length - 1, 1)) * idx;
+      const norm = (v - min) / Math.max(max - min, 1);
+      const y = h - padY - norm * (h - padY * 2);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    values.forEach((v, idx) => {
+      const x = padX + ((w - padX - 16) / Math.max(values.length - 1, 1)) * idx;
+      const norm = (v - min) / Math.max(max - min, 1);
+      const y = h - padY - norm * (h - padY * 2);
+      ctx.fillStyle = "#00e5ff";
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function renderBI() {
+    document.getElementById("bi-project").textContent=getProject();
+    const tbody=document.getElementById("bi-table-body");tbody.replaceChildren();
+    logs.slice().reverse().slice(0,8).forEach(item=>{
+      const tr=document.createElement("tr");
+      [item.date,item.channel,item.type,String(item.val)].forEach((v,i)=>{const td=document.createElement("td");td.textContent=v??"";tr.append(td);});
+      tbody.append(tr);
+    });
+    const total=type=>logs.filter(x=>x.type===type).reduce((a,x)=>a+Number(x.val||0),0);
+    const count=type=>logs.filter(x=>x.type===type).length;
+    document.getElementById("kpi-rev").textContent=count("Ingresos ($)")?`$${total("Ingresos ($)").toFixed(2)}`:"—";
+    document.getElementById("kpi-rev-sub").textContent=count("Ingresos ($)")?`${count("Ingresos ($)")} registro(s) · dato manual`:"Sin datos registrados";
+    document.getElementById("kpi-cpm").textContent=count("CPM ($)")?`$${(total("CPM ($)")/count("CPM ($)")).toFixed(2)}`:"—";
+    document.getElementById("kpi-users").textContent=count("Sesiones")?String(total("Sesiones")):"—";
+    document.getElementById("kpi-conv").textContent="—";
+    renderChart(logs);
+  }
+
+  document.getElementById("bi-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const proj = window.XLABS_CORE ? window.XLABS_CORE.getProject() : "Xinergy Labs";
+    const entry = {
+      date: (() => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); })(),
+      project: proj,
+      channel: document.getElementById("bi-channel").value,
+      type: document.getElementById("bi-type").value,
+      val: Number(document.getElementById("bi-val").value),
+      note: document.getElementById("bi-note").value.trim()
+    };
+    if(!Number.isFinite(entry.val)||entry.val<0){alert("Introduce un valor numérico válido, igual o mayor que cero.");return;}
+    logs.push(entry);
+    persistBI();
+    document.getElementById("bi-val").value = "";
+    document.getElementById("bi-note").value = "";
+    renderBI();
+  });
+
+  window.addEventListener("xlabs:projectchange",()=>{logs=Array.isArray(readBI()[getProject()])?readBI()[getProject()]:[];renderBI();});
+  document.addEventListener("DOMContentLoaded", renderBI);
+})();
+</script>
+</body>
+</html>
