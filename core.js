@@ -1,55 +1,18 @@
 (() => {
+  'use strict';
+
   const MODULES = [
-    { id: "commander", href: "index.html", es: "Commander", en: "Commander", color: "#f4f8ff" },
-    { id: "code", href: "code.html", es: "Code", en: "Code", color: "#00e5ff" },
-    { id: "design", href: "design.html", es: "Design", en: "Design", color: "#00ffd1" },
-    { id: "marketing", href: "marketing.html", es: "Marketing", en: "Marketing", color: "#39ff14" },
-    { id: "bi", href: "bi.html", es: "BI", en: "BI", color: "#ff0b55" },
-    { id: "automation", href: "automation.html", es: "Automation", en: "Automation", color: "#a855f7" }
+    { id:'commander', href:'index.html', es:'Commander', en:'Commander', color:'#f4f8ff' },
+    { id:'code', href:'code.html', es:'Code', en:'Code', color:'#00e5ff' },
+    { id:'design', href:'design.html', es:'Design', en:'Design', color:'#00ffd1' },
+    { id:'marketing', href:'marketing.html', es:'Marketing', en:'Marketing', color:'#39ff14' },
+    { id:'bi', href:'bi.html', es:'BI', en:'BI', color:'#ff0b55' },
+    { id:'automation', href:'automation.html', es:'Automation', en:'Automation', color:'#a855f7' }
   ];
 
-  // Cuatro proyectos estratégicos.
-  // MiniApp y Shooter son productos de Xinergy Labs.
-  const PROJECTS = [
-    "Xinergy Labs",
-    "BestDeal Crypto",
-    "Arquitectos del Caos",
-    "InterCaribbean Entertainment"
-  ];
+  const PROJECTS = ['Xinergy Labs','BestDeal Crypto','Arquitectos del Caos','InterCaribbean Entertainment'];
 
-  // Telegram WebApp
-  let tgUser = null;
-
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-
-    tg.ready();
-    tg.expand();
-
-    try {
-      tg.setHeaderColor("#050212");
-      tg.setBackgroundColor("#050212");
-    } catch (_) {}
-
-    tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user
-      ? tg.initDataUnsafe.user
-      : null;
-
-    if (
-      tg.BackButton &&
-      !location.pathname.endsWith("index.html") &&
-      location.pathname !== "/"
-    ) {
-      tg.BackButton.show();
-
-      tg.BackButton.onClick(() => {
-        location.href = "index.html";
-      });
-    }
-  }
-
-  // Estado global: idioma y proyecto activo.
-  const safeRead = (key, fallback) => {
+  const read = (key, fallback) => {
     try {
       return localStorage.getItem(key) || fallback;
     } catch (_) {
@@ -57,178 +20,206 @@
     }
   };
 
-  let lang = safeRead("xlabs_lang", "es") === "en" ? "en" : "es";
+  const write = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
 
-  const savedProject = safeRead("xlabs_project", PROJECTS[0]);
+  let lang = read('xlabs_lang','es') === 'en' ? 'en' : 'es';
+  const stored = read('xlabs_project', PROJECTS[0]);
+  let activeProject = PROJECTS.includes(stored) ? stored : PROJECTS[0];
 
-  let activeProject = PROJECTS.includes(savedProject)
-    ? savedProject
-    : PROJECTS[0];
+  let tgUser = null;
 
-  function applyLanguage(targetLang) {
-    lang = targetLang === "en" ? "en" : "es";
+  if (window.Telegram?.WebApp) {
+    const tg = window.Telegram.WebApp;
+
+    tg.ready();
+    tg.expand();
 
     try {
-      localStorage.setItem("xlabs_lang", lang);
+      tg.setHeaderColor('#050212');
+      tg.setBackgroundColor('#050212');
     } catch (_) {}
+
+    tgUser = tg.initDataUnsafe?.user || null;
+
+    // Display context only; never use this as server authentication.
+    if (
+      tg.BackButton &&
+      !location.pathname.toLowerCase().endsWith('index.html') &&
+      location.pathname !== '/'
+    ) {
+      tg.BackButton.show();
+      tg.BackButton.onClick(() => {
+        location.href = 'index.html';
+      });
+    }
+  }
+
+  function applyLanguage(target) {
+    lang = target === 'en' ? 'en' : 'es';
+    write('xlabs_lang', lang);
 
     document.documentElement.lang = lang;
 
-    document.querySelectorAll("[data-es][data-en]").forEach((el) => {
-      el.textContent = el.dataset[lang];
+    document.querySelectorAll('[data-es][data-en]').forEach(el => {
+      const value = el.dataset[lang];
+      if (value != null) el.textContent = value;
     });
 
-    document.querySelectorAll(".mod-pill").forEach((pill) => {
-      pill.textContent = pill.dataset[lang];
+    document.querySelectorAll('.mod-pill').forEach(el => {
+      el.textContent = el.dataset[lang] || el.textContent;
     });
 
     window.dispatchEvent(
-      new CustomEvent("xlabs:langchange", {
+      new CustomEvent('xlabs:langchange', {
         detail: { lang }
       })
     );
   }
 
-  function setProject(proj) {
-    if (!PROJECTS.includes(proj)) return;
+  function setProject(project) {
+    if (!PROJECTS.includes(project)) return false;
 
-    activeProject = proj;
+    activeProject = project;
+    write('xlabs_project', project);
 
-    try {
-      localStorage.setItem("xlabs_project", activeProject);
-    } catch (_) {}
+    const select = document.getElementById('xlabs-project-select');
 
-    const selector = document.getElementById("xlabs-project-select");
-
-    if (selector) {
-      selector.value = activeProject;
-    }
+    if (select) select.value = project;
 
     window.dispatchEvent(
-      new CustomEvent("xlabs:projectchange", {
-        detail: { project: activeProject }
+      new CustomEvent('xlabs:projectchange', {
+        detail: { project }
       })
     );
+
+    return true;
   }
 
-  // Sincronización local entre pestañas del mismo navegador.
-  window.addEventListener("storage", (event) => {
-    if (
-      event.key === "xlabs_project" &&
-      PROJECTS.includes(event.newValue)
-    ) {
-      setProject(event.newValue);
+  window.addEventListener('storage', e => {
+    if (e.key === 'xlabs_project' && PROJECTS.includes(e.newValue)) {
+      setProject(e.newValue);
     }
 
-    if (
-      event.key === "xlabs_lang" &&
-      ["es", "en"].includes(event.newValue)
-    ) {
-      applyLanguage(event.newValue);
+    if (e.key === 'xlabs_lang' && ['es','en'].includes(e.newValue)) {
+      applyLanguage(e.newValue);
     }
   });
 
-  // Barra de navegación y selector de proyectos.
   function mountSubbar() {
-    const header = document.querySelector("header");
+    const header = document.querySelector('header');
 
-    if (!header || document.getElementById("xlabs-subbar")) return;
+    if (!header || document.getElementById('xlabs-subbar')) return;
 
-    const currentPage = (
-      location.pathname.split("/").pop() || "index.html"
+    const current = (
+      location.pathname.split('/').pop() || 'index.html'
     ).toLowerCase();
 
-    const subbar = document.createElement("div");
+    const bar = document.createElement('div');
 
-    subbar.id = "xlabs-subbar";
+    bar.id = 'xlabs-subbar';
 
-    subbar.style.cssText =
-      "border-bottom:1px solid #18334b;background:#070c1a;padding:8px 0;font-size:12px;";
+    bar.style.cssText =
+      'border-bottom:1px solid #18334b;background:#070c1a;padding:8px 0;font-size:12px';
 
-    const wrap = document.createElement("div");
+    const wrap = document.createElement('div');
 
     wrap.style.cssText =
-      "width:min(1120px,calc(100% - 34px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
+      'width:min(1120px,calc(100% - 34px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
 
-    const navPills = document.createElement("div");
+    const nav = document.createElement('div');
 
-    navPills.style.cssText =
-      "display:flex;align-items:center;gap:6px;flex-wrap:wrap;";
+    nav.style.cssText =
+      'display:flex;gap:6px;flex-wrap:wrap';
 
-    MODULES.forEach((module) => {
-      const link = document.createElement("a");
+    MODULES.forEach(m => {
+      const a = document.createElement('a');
 
-      link.href = module.href;
-      link.className = "mod-pill";
-      link.dataset.es = module.es;
-      link.dataset.en = module.en;
-      link.textContent = module[lang];
+      a.href = m.href;
+      a.className = 'mod-pill';
+      a.dataset.es = m.es;
+      a.dataset.en = m.en;
+      a.textContent = m[lang];
 
-      const isActive = currentPage === module.href;
+      a.style.cssText =
+        `padding:5px 10px;border-radius:8px;font-weight:700;font-size:11px;border:1px solid ${current===m.href?m.color:'#1c3349'};background:${current===m.href?'#0e1d33':'#09111e'};color:${current===m.href?m.color:'#9aabc0'}`;
 
-      link.style.cssText =
-        `padding:5px 10px;border-radius:8px;font-weight:700;font-size:11px;border:1px solid ${isActive ? module.color : "#1c3349"};background:${isActive ? "#0e1d33" : "#09111e"};color:${isActive ? module.color : "#9aabc0"};transition:.15s;`;
-
-      navPills.appendChild(link);
+      nav.append(a);
     });
 
-    const projectBox = document.createElement("div");
+    const box = document.createElement('div');
 
-    projectBox.style.cssText =
-      "display:flex;align-items:center;gap:8px;";
+    box.style.cssText =
+      'display:flex;align-items:center;gap:8px';
 
-    const select = document.createElement("select");
+    const label = document.createElement('label');
 
-    select.id = "xlabs-project-select";
+    label.htmlFor = 'xlabs-project-select';
+    label.textContent = lang === 'es' ? 'Proyecto' : 'Project';
+
+    label.style.cssText =
+      'color:#9aabc0;font-size:11px';
+
+    const select = document.createElement('select');
+
+    select.id = 'xlabs-project-select';
+    select.setAttribute('aria-label','Active project');
 
     select.style.cssText =
-      "background:#0b1728;color:#f4f8ff;border:1px solid #24506a;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;";
+      'max-width:220px;background:#0b1728;color:#f4f8ff;border:1px solid #24506a;border-radius:8px;padding:6px 9px;font-size:11px';
 
-    PROJECTS.forEach((project) => {
-      const option = document.createElement("option");
+    PROJECTS.forEach(p => {
+      const o = document.createElement('option');
 
-      option.value = project;
-      option.textContent = project;
-      option.selected = project === activeProject;
+      o.value = p;
+      o.textContent = p;
+      o.selected = p === activeProject;
 
-      select.appendChild(option);
+      select.append(o);
     });
 
-    select.addEventListener("change", (event) => {
-      setProject(event.target.value);
+    select.addEventListener('change', e => {
+      setProject(e.target.value);
     });
 
-    projectBox.appendChild(select);
+    box.append(label, select);
+    wrap.append(nav, box);
+    bar.append(wrap);
 
-    wrap.appendChild(navPills);
-    wrap.appendChild(projectBox);
-
-    subbar.appendChild(wrap);
-
-    header.insertAdjacentElement("afterend", subbar);
+    header.insertAdjacentElement('afterend', bar);
   }
 
-  // Inicialización.
-  document.addEventListener("DOMContentLoaded", () => {
+  function init() {
     mountSubbar();
     applyLanguage(lang);
 
-    const langBtn = document.getElementById("lang");
+    const btn = document.getElementById('lang');
 
-    if (langBtn) {
-      langBtn.addEventListener("click", () => {
-        applyLanguage(lang === "es" ? "en" : "es");
+    if (btn) {
+      btn.addEventListener('click', () => {
+        applyLanguage(lang === 'es' ? 'en' : 'es');
       });
     }
 
-    const yearEl = document.getElementById("year");
+    const year = document.getElementById('year');
 
-    if (yearEl) {
-      yearEl.textContent = new Date().getFullYear();
+    if (year) {
+      year.textContent = new Date().getFullYear();
     }
-  });
+  }
 
-  // API global para los demás módulos.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
   window.XLABS_CORE = {
     getLang: () => lang,
     setLang: applyLanguage,
@@ -240,6 +231,7 @@
       project: activeProject,
       lang
     }),
-    storageMode: "local"
+    storageMode: 'local'
   };
+
 })();
